@@ -1,0 +1,7 @@
+name: Folder-Agent-2022
+channels:
+  - conda-forge
+dependencies:
+  - python=3.9
+  - pyyaml
+  - gitpython

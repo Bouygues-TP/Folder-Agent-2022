@@ -1,0 +1,120 @@
+"""Folder Agent 2022
+"""
+
+__version__ = "0.1"
+__author__ = "Felix David, Tim Davies, Huang Hing Pang"
+
+import argparse
+from asyncio import subprocess
+
+
+from py_misc.config import config, ErrorRecordPath, initConfig
+from py_misc.logging_utils import initialise_log, logging
+
+from glob import glob
+from datetime import timedelta
+from copy import deepcopy
+import time, re, os
+
+logging.getLogger().setLevel(logging.DEBUG)
+
+
+def parseArg() -> bool:
+    parser = argparse.ArgumentParser(
+        prog="Folder Agent 2022",
+        description="A python script that monitor the folder paths and call batch script when those folder path is not empty.",
+    )
+    parser.add_argument(
+        "-p",
+        "--overwriteConfig",
+        default="config\\work.yaml",
+        type=str,
+        help="path to yaml configuration file overwriting the default setting.\n default setting [in config\\work.yaml] would be used in case this config file not found.",
+    )
+    args = parser.parse_args()
+
+    # update config
+    logging.info(f"CONFIG||{args.overwriteConfig}")
+    # initConfig(overwriteConfig=args.overwriteConfig)
+    if not initConfig(**(args.__dict__)):
+        logging.error(f"INIT CONFIG FAIL")
+        return False
+
+    # Initialise the logging.
+    log_folder = None
+    if "Logs" in config.keys() and "log_path" in config["Logs"].keys():
+        log_folder = config["Logs"]["log_path"]
+    initialise_log(log_folder, "Folder Agent 2022")
+
+    logging.info(f"VERSION||{__version__}")
+    return True
+
+
+def main():
+    # report if any folder not exist
+    # skip if any folder not expected
+    # report if any script not exist
+    seconds_monitor_every_interval = timedelta(
+        **config["Interval"]["Monitor every"]
+    ).seconds
+    glob_folder_pat = deepcopy(config["MonitorList"]["glob_kwargs"])
+    re_folder_pat = deepcopy(config["MonitorList"]["re_kwargs"])
+    logging.info("Folder Agent 2022 Testing Start")
+    # Testing
+    folder_list = glob(**glob_folder_pat)
+    folder_exist = [
+        re.sub(**(re_folder_pat | {"string": _p_f})) for _p_f in folder_list
+    ]
+    RunProgram_dict_key_to_del = []
+    RunProgram_dict = deepcopy(config["MonitorList"]["RunProgram"])
+    for _f in RunProgram_dict.keys():
+        if _f not in folder_exist:
+            logging.info(f"monitored folder '{_f}' not exists")
+            # continue
+        if not os.path.exists(RunProgram_dict[_f]):
+            logging.info(f"batch script for '{_f}' not exists, skip!")
+            RunProgram_dict_key_to_del.append(_f)
+    # for _f in RunProgram_dict_key_to_del:
+    #     del RunProgram_dict[_f]
+    logging.info("Folder Agent 2022 Running Start")
+    process_folder_dict = {}
+    while True:
+        # sleep
+        time.sleep(seconds_monitor_every_interval)
+        # scan folders
+        pathname_to_scan = glob_folder_pat["pathname"]
+        if "*" != pathname_to_scan[-1]:
+            pathname_to_scan = os.path.join(pathname_to_scan, "*")
+            glob_folder_pat.update({"pathname": pathname_to_scan})
+
+        file_list = glob(**glob_folder_pat)
+        folder_with_new_file = [
+            re.sub(**(re_folder_pat | {"string": _p_f})) for _p_f in file_list
+        ]
+        for _folder in folder_with_new_file:
+            if _folder not in RunProgram_dict.keys():
+                logging.info(f"folder {_folder} is not expected, skip")
+                continue
+            if _folder in process_folder_dict.keys():
+                if process_folder_dict[_folder].poll():
+                    logging.info(f"Batch for {_folder} is still running, skip")
+                    continue
+                # subprocess finishes
+                del process_folder_dict[_folder]
+                logging.info(f"Batch for {_folder} is done, delete it")
+            process_folder_dict[_folder] = subprocess.Popen(
+                RunProgram_dict[_folder]
+            )
+            logging.info(f"Batch for {_folder} is start")
+
+        # extract folder keys work
+        # report if key is not expected
+        # if files exist and subprocess of that key folder is not finished, do nothing
+        # if files exist and subprocess of that key folder is finished, start a subprocess calling the batch script
+        # if files do not exist, do nothing
+        pass
+
+
+if __name__ == "__main__":
+    if parseArg():
+        main()

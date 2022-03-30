@@ -27,6 +27,6 @@ MonitorList:
     Asite files downloader (Beta): C:\Users\Public\Downloads\Batch it\Asite files downloader\Asite files downloader.bat
 Interval:
   Monitor every: # least than one day
-    seconds: 1
-    # minutes: 5
+    # seconds: 1
+    minutes: 5
     # hours: 0

@@ -5,7 +5,7 @@ __version__ = "0.1"
 __author__ = "Felix David, Tim Davies, Huang Hing Pang"
 
 import argparse
-from asyncio import subprocess
+from subprocess import Popen
 
 
 from py_misc.config import config, ErrorRecordPath, initConfig
@@ -77,16 +77,16 @@ def main():
     # for _f in RunProgram_dict_key_to_del:
     #     del RunProgram_dict[_f]
     logging.info("Folder Agent 2022 Running Start")
+    pathname_to_scan = glob_folder_pat["pathname"]
+    if "*" != pathname_to_scan[-1]:
+        pathname_to_scan = os.path.join(pathname_to_scan, "*")
+        glob_folder_pat.update({"pathname": pathname_to_scan})
+
     process_folder_dict = {}
     while True:
         # sleep
         time.sleep(seconds_monitor_every_interval)
         # scan folders
-        pathname_to_scan = glob_folder_pat["pathname"]
-        if "*" != pathname_to_scan[-1]:
-            pathname_to_scan = os.path.join(pathname_to_scan, "*")
-            glob_folder_pat.update({"pathname": pathname_to_scan})
-
         file_list = glob(**glob_folder_pat)
         folder_with_new_file = [
             re.sub(**(re_folder_pat | {"string": _p_f})) for _p_f in file_list
@@ -102,7 +102,7 @@ def main():
                 # subprocess finishes
                 del process_folder_dict[_folder]
                 logging.info(f"Batch for {_folder} is done, delete it")
-            process_folder_dict[_folder] = subprocess.Popen(
+            process_folder_dict[_folder] = Popen(
                 RunProgram_dict[_folder]
             )
             logging.info(f"Batch for {_folder} is start")

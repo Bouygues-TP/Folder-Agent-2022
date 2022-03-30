@@ -2,8 +2,23 @@
 
 a python script that monitor the folder paths and call batch script when those folder path is not empty.
 
+## Flowchart
+```mermaid
+    flowchart TD;
+        e[entry] --> afif;
+        w[wait] --> afif{any file in folder?};
+        afif -- no --> w;
+        afif -- yes --> ibr{is subprocess running?};
+        rtbis --> w;
+        ibr -- no --> w;
+        subgraph batch;
+        ibr -- yes --> rtbis[run the batch in a subprocess];
+        end;
+```
+
 ## Update
 
+20220330: add a flowchart
 20220330: create the repo
 
 ## Installation
@@ -20,13 +35,6 @@ conda env create -f environment.yml
 conda activate Folder-Agent-2022
 cd Folder-Agent-2022\
 python main.py
-```
-
-## Flowchart
-```mermaid
-    flowchart TD;
-        subgraph abc;
-        end;
 ```
 
 ## Remarks

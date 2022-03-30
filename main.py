@@ -91,6 +91,11 @@ def main():
         folder_with_new_file = [
             re.sub(**(re_folder_pat | {"string": _p_f})) for _p_f in file_list
         ]
+        # extract folder keys work
+        # report if key is not expected
+        # if files exist and subprocess of that key folder is not finished, do nothing
+        # if files exist and subprocess of that key folder is finished, start a subprocess calling the batch script
+        # if files do not exist, do nothing
         for _folder in folder_with_new_file:
             if _folder not in RunProgram_dict.keys():
                 logging.info(f"folder {_folder} is not expected, skip")
@@ -102,17 +107,8 @@ def main():
                 # subprocess finishes
                 del process_folder_dict[_folder]
                 logging.info(f"Batch for {_folder} is done, delete it")
-            process_folder_dict[_folder] = Popen(
-                RunProgram_dict[_folder]
-            )
+            process_folder_dict[_folder] = Popen(RunProgram_dict[_folder])
             logging.info(f"Batch for {_folder} is start")
-
-        # extract folder keys work
-        # report if key is not expected
-        # if files exist and subprocess of that key folder is not finished, do nothing
-        # if files exist and subprocess of that key folder is finished, start a subprocess calling the batch script
-        # if files do not exist, do nothing
-        pass
 
 
 if __name__ == "__main__":

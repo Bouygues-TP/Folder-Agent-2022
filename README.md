@@ -19,6 +19,8 @@ a python script that monitor the folder paths and call batch script when those f
 
 ## Update
 
+20220330: show a found file for each batch
+
 20220330: add a flowchart
 
 20220330: create the repo

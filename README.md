@@ -3,6 +3,7 @@
 a python script that monitor the folder paths and call batch script when those folder path is not empty.
 
 ## Flowchart
+
 ```mermaid
     flowchart TD;
         e[entry] --> afif;
@@ -19,6 +20,7 @@ a python script that monitor the folder paths and call batch script when those f
 ## Update
 
 20220330: add a flowchart
+
 20220330: create the repo
 
 ## Installation

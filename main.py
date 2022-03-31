@@ -101,7 +101,7 @@ def main():
                 logging.info(f"folder {_folder} is not expected, skip")
                 continue
             if _folder in process_folder_dict.keys():
-                if process_folder_dict[_folder].poll():
+                if process_folder_dict[_folder].poll() == None:
                     logging.info(f"Batch for {_folder} is still running, skip")
                     continue
                 # subprocess finishes

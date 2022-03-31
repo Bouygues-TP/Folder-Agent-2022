@@ -11,13 +11,15 @@ a python script that monitor the folder paths and call batch script when those f
         afif -- no --> w;
         afif -- yes --> ibr{is subprocess running?};
         rtbis --> w;
-        ibr -- no --> w;
+        ibr -- yes --> w;
         subgraph batch;
-        ibr -- yes --> rtbis[run the batch in a subprocess];
+        ibr -- no --> rtbis[run the batch in a subprocess];
         end;
 ```
 
 ## Update
+
+20220331: bugfix: sobprocess.poll() == Null means it is running
 
 20220330: add a flowchart
 

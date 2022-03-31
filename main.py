@@ -74,8 +74,8 @@ def main():
         if not os.path.exists(RunProgram_dict[_f]):
             logging.info(f"batch script for '{_f}' not exists, skip!")
             RunProgram_dict_key_to_del.append(_f)
-    # for _f in RunProgram_dict_key_to_del:
-    #     del RunProgram_dict[_f]
+    for _f in RunProgram_dict_key_to_del:
+        del RunProgram_dict[_f]
     logging.info("Folder Agent 2022 Running Start")
     pathname_to_scan = glob_folder_pat["pathname"]
     if "*" != pathname_to_scan[-1]:
@@ -88,15 +88,17 @@ def main():
         time.sleep(seconds_monitor_every_interval)
         # scan folders
         file_list = glob(**glob_folder_pat)
-        folder_with_new_file = [
-            re.sub(**(re_folder_pat | {"string": _p_f})) for _p_f in file_list
-        ]
+        folder_with_new_file = {
+            re.sub(**(re_folder_pat | {"string": _p_f})): _p_f
+            for _p_f in file_list
+        }
         # extract folder keys work
         # report if key is not expected
         # if files exist and subprocess of that key folder is not finished, do nothing
         # if files exist and subprocess of that key folder is finished, start a subprocess calling the batch script
         # if files do not exist, do nothing
-        for _folder in folder_with_new_file:
+        for _folder in folder_with_new_file.keys():
+            logging.info(f"file {folder_with_new_file[_folder]} is found")
             if _folder not in RunProgram_dict.keys():
                 logging.info(f"folder {_folder} is not expected, skip")
                 continue

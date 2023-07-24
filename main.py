@@ -70,10 +70,10 @@ def main():
     for _f in RunProgram_dict.keys():
         if _f not in folder_exist:
             logging.info(f"monitored folder '{_f}' not exists")
-            # continue
-        if not os.path.exists(RunProgram_dict[_f]):
-            logging.info(f"batch script for '{_f}' not exists, skip!")
             RunProgram_dict_key_to_del.append(_f)
+            # continue
+        # if not os.path.exists(RunProgram_dict[_f]):
+        #     logging.info(f"batch script for '{_f}' not exists, skip!")
     for _f in RunProgram_dict_key_to_del:
         del RunProgram_dict[_f]
     logging.info("Folder Agent 2022 Running Start")
@@ -84,8 +84,6 @@ def main():
 
     process_folder_dict = {}
     while True:
-        # sleep
-        time.sleep(seconds_monitor_every_interval)
         # scan folders
         file_list = glob(**glob_folder_pat)
         folder_with_new_file = {
@@ -109,8 +107,10 @@ def main():
                 # subprocess finishes
                 del process_folder_dict[_folder]
                 logging.info(f"Batch for {_folder} is done, delete it")
-            process_folder_dict[_folder] = Popen(RunProgram_dict[_folder])
+            process_folder_dict[_folder] = Popen(**RunProgram_dict[_folder])
             logging.info(f"Batch for {_folder} is start")
+        # sleep
+        time.sleep(seconds_monitor_every_interval)
 
 
 if __name__ == "__main__":

@@ -9,22 +9,70 @@ MonitorList:
     repl: \1
   RunProgram: 
     # key retrieved in re_kwargs: batch script path to run
-    Move 230m East: C:\Users\Public\Downloads\Batch it\Move 230m East\Apply template.bat
-    Move 230m West: C:\Users\Public\Downloads\Batch it\Move 230m West\Apply template.bat
-    # O:\DE SITE TEAM\F.03 Monitoring\Batch it: C:\Users\Public\Downloads\Batch it\Install.bat
-    Redline model remove bars: C:\Users\Public\Downloads\Batch it\Redline model remove bars\Apply template.bat
-    Fix duplicate GUID: C:\Users\Public\Downloads\Batch it\Fix duplicated GUID\Apply template.bat
-    Move X1500 Y5900 Z14.2: C:\Users\Public\Downloads\Batch it\Move X1500 Y5900 Z14.2\Apply template.bat
-    Move HPC to SZC: C:\Users\Public\Downloads\Batch it\Move HPC to SZC\Apply template.bat
-    Move to 2HDAB: C:\Users\Public\Downloads\Batch it\Move to 2HDAB\Apply template.bat
-    Move to 2HDCD: C:\Users\Public\Downloads\Batch it\Move to 2HDCD\Apply template.bat
-    Move to 1HDAB: C:\Users\Public\Downloads\Batch it\Move to 1HDAB\Apply template.bat
-    Move to 1HDCD: C:\Users\Public\Downloads\Batch it\Move to 1HDCD\Apply template.bat
-    Apply Simplebim template: C:\Users\Public\Downloads\Batch it\Apply Simplebim template\Apply template.bat
-    Edges: C:\Users\Public\Downloads\Batch it\Edges\Edges 2020.bat
-    Batch files: C:\Users\Public\Downloads\Batch it\Batch files\Runner.bat
-    Enrich Pours: C:\Users\Public\Downloads\Batch it\Enrich pours\Apply template.bat
-    Asite files downloader (Beta): C:\Users\Public\Downloads\Batch it\Asite files downloader\Asite files downloader.bat
+    Move 230m East:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Move 230m East
+      shell: True
+    Move 230m West:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Move 230m West
+      shell: True
+    Redline model remove bars:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Redline model remove bars
+      shell: True
+    Fix duplicate GUID:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Fix duplicated GUID
+      shell: True
+    Move X1500 Y5900 Z14.2:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Move X1500 Y5900 Z14.2
+      shell: True
+    Move HPC to SZC:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Move HPC to SZC
+      shell: True
+    Move to 2HDAB:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Move to 2HDAB
+      shell: True
+    Move to 2HDCD:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Move to 2HDCD
+      shell: True
+    Move to 1HDAB:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Move to 1HDAB
+      shell: True
+    Move to 1HDCD:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Move to 1HDCD
+      shell: True
+    Apply Simplebim template:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Apply Simplebim template
+      shell: True
+    Edges:
+      args: Edges 2020.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Edges
+      shell: True
+    Batch files:
+      args: Runner.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Batch files
+      shell: True
+    Enrich Pours:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Enrich pours
+      shell: True
+    # Asite files downloader (Beta):
+    #   args: Asite files downloader.bat
+    #   cwd: C:\Users\Public\Downloads\Batch it\Asite files downloader
+    #   shell: True
+    Designer Model Cleanup:
+      args: Apply template.bat
+      cwd: C:\Users\Public\Downloads\Batch it\Designer Model Cleanup
+      shell: True
 Interval:
   Monitor every: # least than one day
     # seconds: 1

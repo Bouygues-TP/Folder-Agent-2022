@@ -19,6 +19,7 @@ a python script that monitor the folder paths and call batch script when those f
 
 ## Update
 
+* 20230727: update config for RunProgram kwargs
 * 20230724: make RunProgram kwargs
 * 20220331: bugfix: sobprocess.poll() == Null means it is running
 * 20220330: show a found file for each batch

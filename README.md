@@ -10,7 +10,8 @@ a python script that monitor the folder paths and call batch script when those f
         w[wait] --> afif{any file in folder?};
         afif -- no --> w;
         afif -- yes --> ibr{is subprocess running?};
-        rtbis --> w;
+        rtbis --> buifif[back up input folder if fail];
+        buifif --> w;
         ibr -- yes --> w;
         subgraph batch;
         ibr -- no --> rtbis[run the batch in a subprocess];
@@ -19,6 +20,7 @@ a python script that monitor the folder paths and call batch script when those f
 
 ## Update
 
+* 20230825: backup folders for those remain after batch calls
 * 20230727: update config for RunProgram kwargs
 * 20230724: make RunProgram kwargs
 * 20220331: bugfix: sobprocess.poll() == Null means it is running

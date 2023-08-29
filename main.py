@@ -12,9 +12,11 @@ from py_misc.config import config, ErrorRecordPath, initConfig
 from py_misc.logging_utils import initialise_log, logging
 
 from glob import glob
-from datetime import timedelta
+from datetime import timedelta, datetime
 from copy import deepcopy
 import time, re, os
+from pathlib import Path
+import shutil
 
 logging.getLogger().setLevel(logging.DEBUG)
 
@@ -34,10 +36,12 @@ def parseArg() -> bool:
     args = parser.parse_args()
 
     # update config
-    logging.info(f"CONFIG||{args.overwriteConfig}")
+    # logging.info(f"CONFIG||{args.overwriteConfig}")
+    print(f"CONFIG||{args.overwriteConfig}")
     # initConfig(overwriteConfig=args.overwriteConfig)
     if not initConfig(**(args.__dict__)):
-        logging.error(f"INIT CONFIG FAIL")
+        # logging.error(f"INIT CONFIG FAIL")
+        print(f"INIT CONFIG FAIL")
         return False
 
     # Initialise the logging.
@@ -57,8 +61,12 @@ def main():
     seconds_monitor_every_interval = timedelta(
         **config["Interval"]["Monitor every"]
     ).seconds
-    glob_folder_pat = deepcopy(config["MonitorList"]["glob_kwargs"])
-    re_folder_pat = deepcopy(config["MonitorList"]["re_kwargs"])
+    glob_folder_pat: dict[str, str] = deepcopy(
+        config["MonitorList"]["glob_kwargs"]
+    )
+    re_folder_pat: dict[str, str] = deepcopy(
+        config["MonitorList"]["re_kwargs"]
+    )
     logging.info("Folder Agent 2022 Testing Start")
     # Testing
     folder_list = glob(**glob_folder_pat)
@@ -82,33 +90,53 @@ def main():
         pathname_to_scan = os.path.join(pathname_to_scan, "*")
         glob_folder_pat.update({"pathname": pathname_to_scan})
 
-    process_folder_dict = {}
+    process_folder_dict: dict[str, dict[str, str]] = {}
     while True:
         # scan folders
         file_list = glob(**glob_folder_pat)
-        folder_with_new_file = {
-            re.sub(**(re_folder_pat | {"string": _p_f})): _p_f
-            for _p_f in file_list
-        }
+        folder_with_new_file: dict[str, list[str]] = {}
+        for _p_f in file_list:
+            ProgramKey = re.sub(**(re_folder_pat | {"string": _p_f}))
+            if ProgramKey not in RunProgram_dict.keys():
+                # logging.info(f"{ProgramKey} is not expected, skip")
+                continue
+            if ProgramKey not in folder_with_new_file:
+                folder_with_new_file[ProgramKey] = list()
+            if _p_f in folder_with_new_file[ProgramKey]:
+                pass
+            else:
+                folder_with_new_file[ProgramKey].append(_p_f)
         # extract folder keys work
         # report if key is not expected
         # if files exist and subprocess of that key folder is not finished, do nothing
         # if files exist and subprocess of that key folder is finished, start a subprocess calling the batch script
         # if files do not exist, do nothing
-        for _folder in folder_with_new_file.keys():
-            logging.info(f"file {folder_with_new_file[_folder]} is found")
-            if _folder not in RunProgram_dict.keys():
-                logging.info(f"folder {_folder} is not expected, skip")
-                continue
-            if _folder in process_folder_dict.keys():
-                if process_folder_dict[_folder].poll() == None:
-                    logging.info(f"Batch for {_folder} is still running, skip")
+        logging.info(f"There are {len(folder_with_new_file)} batches")
+        for _batch, _folder_list in folder_with_new_file.items():
+            logging.info(f"batch {_batch} has {len(_folder_list)} inputs")
+            if _batch in process_folder_dict.keys():
+                if process_folder_dict[_batch].poll() == None:
+                    logging.info(f"Batch for {_batch} is still running, skip")
                     continue
                 # subprocess finishes
-                del process_folder_dict[_folder]
-                logging.info(f"Batch for {_folder} is done, delete it")
-            process_folder_dict[_folder] = Popen(**RunProgram_dict[_folder])
-            logging.info(f"Batch for {_folder} is start")
+                del process_folder_dict[_batch]
+                logging.info(f"Batch for {_batch} is done, delete it")
+                # handle inputs that trigger the batch
+                _p_b = Path(ErrorRecordPath(_batch)) / datetime.now().strftime(
+                    "%Y%m%d_%H%M%S_backup"
+                )
+                for _f in _folder_list:
+                    __f = Path(_f)
+                    if __f.exists():
+                        _p_b.mkdir(parents=True, exist_ok=True)
+                        logging.info(
+                            f"{_batch}{__f.stem} still exist, backup now"
+                        )
+                        shutil.move(_f, _p_b)
+                        logging.info(f"{_batch}{__f.stem} backup done")
+
+            process_folder_dict[_batch] = Popen(**RunProgram_dict[_batch])
+            logging.info(f"Batch for {_batch} is start")
         # sleep
         time.sleep(seconds_monitor_every_interval)
 

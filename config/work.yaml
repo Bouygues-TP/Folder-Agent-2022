@@ -4,10 +4,10 @@ Logs:
 MonitorList:
   glob_kwargs:
     pathname: O:\Batch it\*\Input
-  re_kwargs:
+  re_kwargs: # for matching keys in RunProgram
     pattern: O:\\Batch it\\([^\\]*)\\Input.*
     repl: \1
-  RunProgram: 
+  RunProgram:
     # key retrieved in re_kwargs: batch script path to run
     Move 230m East:
       args: Apply template.bat

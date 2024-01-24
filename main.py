@@ -88,6 +88,30 @@ def main():
 
     process_folder_dict: dict[str, dict[str, str]] = {}
     while True:
+        # check process status and drop finished Processes
+        _list_process_to_remove: list = []
+        for _batch_name, _process_dict in process_folder_dict.items():
+            if _process_dict["process"].poll() != None:
+                # subprocess finishes
+                _list_process_to_remove.append(_batch_name)
+                logging.info(f"Batch for {_batch_name} is done, delete it")
+                # handle inputs that trigger the batch
+                _p_b = Path(ErrorRecordPath(_batch_name)) / datetime.now().strftime(
+                    "%Y%m%d_%H%M%S_backup"
+                )
+                for _f in _process_dict["files"]:
+                    __f = Path(_f)
+                    if __f.exists():
+                        _p_b.mkdir(parents=True, exist_ok=True)
+                        logging.info(
+                            f"{_batch_name} [{__f.stem}] still exist, backup to {_p_b}"
+                        )
+                        logging.info(f"{_batch_name} [{__f.stem}] backup now")
+                        shutil.move(_f, _p_b)
+                        logging.info(f"{_batch_name} [{__f.stem}] backup done")
+        for _batch_proc_to_del in _list_process_to_remove:
+            del process_folder_dict[_batch_proc_to_del]
+
         # scan folders
         file_list = glob(**glob_folder_pat)
         folder_with_new_file: dict[str, list[str]] = {}
@@ -98,9 +122,7 @@ def main():
                 continue
             if ProgramKey not in folder_with_new_file:
                 folder_with_new_file[ProgramKey] = list()
-            if _p_f in folder_with_new_file[ProgramKey]:
-                pass
-            else:
+            if _p_f not in folder_with_new_file[ProgramKey]:
                 folder_with_new_file[ProgramKey].append(_p_f)
         # extract folder keys work
         # report if key is not expected
@@ -110,29 +132,12 @@ def main():
         logging.info(f"There are {len(folder_with_new_file)} batches")
         for _batch, _folder_list in folder_with_new_file.items():
             logging.info(f"batch {_batch} has {len(_folder_list)} inputs")
-            if _batch in process_folder_dict.keys():
-                if process_folder_dict[_batch].poll() == None:
-                    logging.info(f"Batch for {_batch} is still running, skip")
-                    continue
-                # subprocess finishes
-                del process_folder_dict[_batch]
-                logging.info(f"Batch for {_batch} is done, delete it")
-                # handle inputs that trigger the batch
-                _p_b = Path(ErrorRecordPath(_batch)) / datetime.now().strftime(
-                    "%Y%m%d_%H%M%S_backup"
-                )
-                for _f in _folder_list:
-                    __f = Path(_f)
-                    if __f.exists():
-                        _p_b.mkdir(parents=True, exist_ok=True)
-                        logging.info(
-                            f"{_batch}{__f.stem} still exist, backup to {_p_b}"
-                        )
-                        logging.info(f"{_batch}{__f.stem} backup now")
-                        shutil.move(_f, _p_b)
-                        logging.info(f"{_batch}{__f.stem} backup done")
-            else:
-                process_folder_dict[_batch] = Popen(**RunProgram_dict[_batch])
+            if _batch not in process_folder_dict.keys():
+                # process_folder_dict[_batch] = Popen(**RunProgram_dict[_batch])
+                process_folder_dict[_batch] = {
+                    "process": Popen(**RunProgram_dict[_batch]),
+                    "files": deepcopy(_folder_list),
+                }
                 logging.info(f"Batch for {_batch} is start")
         # sleep
         time.sleep(seconds_monitor_every_interval)

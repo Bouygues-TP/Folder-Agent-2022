@@ -20,7 +20,7 @@ a python script that monitor the folder paths and call batch script when those f
 
 ## Update
 
-* 20240124: issue found when process start after backup, try fixing
+* 20240124: decouple the processes and the inputs, issue found when process start after backup, try fixing
 * 20230825: backup folders for those remain after batch calls
 * 20230727: update config for RunProgram kwargs
 * 20230724: make RunProgram kwargs

@@ -131,9 +131,23 @@ def main():
         # if files do not exist, do nothing
         logging.info(f"There are {len(folder_with_new_file)} batches")
         for _batch, _folder_list in folder_with_new_file.items():
-            logging.info(f"batch {_batch} has {len(_folder_list)} inputs")
             if _batch not in process_folder_dict.keys():
+                logging.info(f"batch {_batch} has {len(_folder_list)} inputs")
                 # process_folder_dict[_batch] = Popen(**RunProgram_dict[_batch])
+                # handle inputs that trigger the batch
+                _p_b = Path(ErrorRecordPath(_batch_name)) / datetime.now().strftime(
+                    "%Y%m%d_%H%M%S_input"
+                )
+                _p_b.mkdir(parents=True, exist_ok=True)
+                for _f in _folder_list:
+                    __f = Path(_f)
+                    if __f.exists():
+                        logging.info(
+                            f"{_batch_name} [{__f.stem}] backup Input to {_p_b}"
+                        )
+                        logging.info(f"{_batch_name} [{__f.stem}] backup now")
+                        shutil.copyfile(_f, _p_b)
+                        logging.info(f"{_batch_name} [{__f.stem}] backup done")
                 process_folder_dict[_batch] = {
                     "process": Popen(**RunProgram_dict[_batch]),
                     "files": deepcopy(_folder_list),

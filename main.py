@@ -61,12 +61,8 @@ def main():
     seconds_monitor_every_interval = timedelta(
         **config["Interval"]["Monitor every"]
     ).seconds
-    glob_folder_pat: dict[str, str] = deepcopy(
-        config["MonitorList"]["glob_kwargs"]
-    )
-    re_folder_pat: dict[str, str] = deepcopy(
-        config["MonitorList"]["re_kwargs"]
-    )
+    glob_folder_pat: dict[str, str] = deepcopy(config["MonitorList"]["glob_kwargs"])
+    re_folder_pat: dict[str, str] = deepcopy(config["MonitorList"]["re_kwargs"])
     logging.info("Folder Agent 2022 Testing Start")
     # Testing
     folder_list = glob(**glob_folder_pat)
@@ -130,13 +126,14 @@ def main():
                     if __f.exists():
                         _p_b.mkdir(parents=True, exist_ok=True)
                         logging.info(
-                            f"{_batch}{__f.stem} still exist, backup now"
+                            f"{_batch}{__f.stem} still exist, backup to {_p_b}"
                         )
+                        logging.info(f"{_batch}{__f.stem} backup now")
                         shutil.move(_f, _p_b)
                         logging.info(f"{_batch}{__f.stem} backup done")
-
-            process_folder_dict[_batch] = Popen(**RunProgram_dict[_batch])
-            logging.info(f"Batch for {_batch} is start")
+            else:
+                process_folder_dict[_batch] = Popen(**RunProgram_dict[_batch])
+                logging.info(f"Batch for {_batch} is start")
         # sleep
         time.sleep(seconds_monitor_every_interval)
 

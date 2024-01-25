@@ -20,6 +20,7 @@ a python script that monitor the folder paths and call batch script when those f
 
 ## Update
 
+* 20240125: bugfix local var referenced before assignment
 * 20240124: backup input, decouple the processes and the inputs, issue found when process start after backup, try fixing
 * 20230825: backup folders for those remain after batch calls
 * 20230727: update config for RunProgram kwargs

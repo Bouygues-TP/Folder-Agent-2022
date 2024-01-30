@@ -144,7 +144,10 @@ def main():
                     if __f.exists():
                         logging.info(f"{_batch} [{__f.stem}] backup Input to {_p_b}")
                         logging.info(f"{_batch} [{__f.stem}] backup now")
-                        shutil.copyfile(_f, _p_b / __f.name)
+                        if __f.is_dir():
+                            shutil.copytree(_f, _p_b / __f.name)
+                        else:
+                            shutil.copyfile(_f, _p_b / __f.name)
                         logging.info(f"{_batch} [{__f.stem}] backup done")
                 process_folder_dict[_batch] = {
                     "process": Popen(**RunProgram_dict[_batch]),

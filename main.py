@@ -17,6 +17,8 @@ from copy import deepcopy
 import time, re, os
 from pathlib import Path
 import shutil
+import pandas as pd
+import subprocess
 
 logging.getLogger().setLevel(logging.DEBUG)
 
@@ -52,6 +54,44 @@ def parseArg() -> bool:
 
     logging.info(f"VERSION||{__version__}")
     return True
+
+
+def get_files_modification_time(folder: Path) -> pd.DataFrame:
+    # pros: can retrieve owner name reliably
+    # cons: modified time only to minutes
+    # cons: no progress bar, zero-sum result
+    # cons: time do not agree with python os.get may because of UK summer-winter time issue
+    # cons: variation in cmd dir.exe return, some with "am/pm"
+    _p = subprocess.run(
+        [
+            "dir",  #
+            "/A:-D",  # No subfolder
+            "/-C",  # disable display of separator
+            "/T:W",  # Last Written as timefield
+            "/Q",  # Display the owner of the file,
+            folder,
+        ],
+        shell=True,
+        capture_output=True,
+    )
+    _col_list: list[str] = [
+        "os_mod_date",
+        "os_mod_time",
+        "size_in_bytes",
+        "owner",
+        "file_name_with_ext",
+    ]
+    file_list = [
+        _l.split(maxsplit=5)
+        for _l in _p.stdout.decode("cp1252").splitlines()
+        if (
+            len(_l) >= 2  # pre condition
+            and _l[2] == "/"  # match date format
+            and _l[-1] != "."  # no "." or ".."
+        )
+    ]
+    _df_files = pd.DataFrame(file_list, columns=_col_list)
+    return _df_files
 
 
 def main():
@@ -141,6 +181,10 @@ def main():
                 _p_b.mkdir(parents=True, exist_ok=True)
                 for _f in _folder_list:
                     __f = Path(_f)
+                    _df__f = get_files_modification_time(__f)
+                    if len(_df__f):
+                        for _attr, _value in _df__f.T[0].items():
+                            logging.info(f"{_batch} [{__f.stem}] {_attr}: {_value}")
                     if __f.exists():
                         logging.info(f"{_batch} [{__f.stem}] backup Input to {_p_b}")
                         logging.info(f"{_batch} [{__f.stem}] backup now")

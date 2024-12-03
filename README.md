@@ -20,6 +20,7 @@ a python script that monitor the folder paths and call batch script when those f
 
 ## Update
 
+* 20241203: add get_files_modification_time
 * 20240130: copydir if the target is a folder
 * 20240125: copyfile syntax, bugfix local var referenced before assignment
 * 20240124: backup input, decouple the processes and the inputs, issue found when process start after backup, try fixing

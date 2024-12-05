@@ -169,7 +169,11 @@ def main():
         # if files exist and subprocess of that key folder is not finished, do nothing
         # if files exist and subprocess of that key folder is finished, start a subprocess calling the batch script
         # if files do not exist, do nothing
-        logging.info(f"There are {len(folder_with_new_file)} batches")
+        try:
+            logging.info(f"There are {len(folder_with_new_file)} batches")
+        except:
+            logging.exception("Writing log failed, break the loop.")
+            break
         for _batch, _folder_list in folder_with_new_file.items():
             if _batch not in process_folder_dict.keys():
                 logging.info(f"batch {_batch} has {len(_folder_list)} inputs")

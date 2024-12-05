@@ -20,6 +20,7 @@ a python script that monitor the folder paths and call batch script when those f
 
 ## Update
 
+* 20241205: if cannot write log to odrive, break the while loop
 * 20241203: add get_files_modification_time
 * 20240130: copydir if the target is a folder
 * 20240125: copyfile syntax, bugfix local var referenced before assignment

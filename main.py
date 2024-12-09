@@ -82,7 +82,7 @@ def get_files_modification_time(folder: Path) -> pd.DataFrame:
         "file_name_with_ext",
     ]
     file_list = [
-        _l.split(maxsplit=5)
+        _l.split(maxsplit=4)
         for _l in _p.stdout.decode("cp1252").splitlines()
         if (
             len(_l) >= 2  # pre condition

@@ -20,6 +20,7 @@ a python script that monitor the folder paths and call batch script when those f
 
 ## Update
 
+* 20250217: temp fix for no space between owner and file_name
 * 20241209: bugfix maxsplit=4
 * 20241205: if cannot write log to odrive, break the while loop
 * 20241203: add get_files_modification_time

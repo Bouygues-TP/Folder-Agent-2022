@@ -90,6 +90,11 @@ def get_files_modification_time(folder: Path) -> pd.DataFrame:
             and _l[-1] != "."  # no "." or ".."
         )
     ]
+    # temp fix for no space between owner and file_name
+    if folder.is_file() and len(file_list) == 1 and len(file_list[0]) == 4:
+        file_list[0].append(folder.name)
+        file_list[0][3] = file_list[0][3].replace(folder.name, "")
+
     _df_files = pd.DataFrame(file_list, columns=_col_list)
     return _df_files
 

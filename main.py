@@ -213,6 +213,7 @@ def main():
                                     f"{_batch} [{__f.stem}] backup failed [{_num_attempts} trial left]"
                                 )
                                 _num_attempts -= 1
+                                time.sleep(5)
                         logging.info(f"{_batch} [{__f.stem}] backup done")
                 process_folder_dict[_batch] = {
                     "process": Popen(**RunProgram_dict[_batch]),

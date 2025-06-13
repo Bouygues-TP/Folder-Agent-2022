@@ -1,5 +1,4 @@
-"""Folder Agent 2022
-"""
+"""Folder Agent 2022"""
 
 __version__ = "0.1"
 __author__ = "Felix David, Tim Davies, Huang Hing Pang"
@@ -195,12 +194,25 @@ def main():
                         for _attr, _value in _df__f.T[0].items():
                             logging.info(f"{_batch} [{__f.stem}] {_attr}: {_value}")
                     if __f.exists():
-                        logging.info(f"{_batch} [{__f.stem}] backup Input to {_p_b}")
-                        logging.info(f"{_batch} [{__f.stem}] backup now")
-                        if __f.is_dir():
-                            shutil.copytree(_f, _p_b / __f.name)
-                        else:
-                            shutil.copyfile(_f, _p_b / __f.name)
+                        _done: bool = False
+                        _num_attempts: int = 3
+                        while (not _done) and (_num_attempts > 0):
+                            try:
+                                logging.info(
+                                    f"{_batch} [{__f.stem}] backup Input to {_p_b}"
+                                )
+                                logging.info(f"{_batch} [{__f.stem}] backup now")
+                                if __f.is_dir():
+                                    shutil.copytree(_f, _p_b / __f.name)
+                                else:
+                                    shutil.copyfile(_f, _p_b / __f.name)
+                                _done = True
+                                break
+                            except:
+                                logging.exception(
+                                    f"{_batch} [{__f.stem}] backup failed [{_num_attempts} trial left]"
+                                )
+                                _num_attempts -= 1
                         logging.info(f"{_batch} [{__f.stem}] backup done")
                 process_folder_dict[_batch] = {
                     "process": Popen(**RunProgram_dict[_batch]),
